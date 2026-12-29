@@ -4,15 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111111">
-<meta name="description" content="Shakhtar 2027 — Gestão do Futsal: elenco, artilharia, agenda e financeiro.">
-<meta name="application-name" content="Shakhtar 2027">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Shakhtar 2027">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>Shakhtar 2027 — Gestão do Futsal</title>
 <style>
 :root{--bg:#101010;--panel:#1a1a1a;--panel2:#222;--line:#303030;--orange:#ff7900;--orange2:#ff963d;--text:#f5f5f5;--muted:#a7a7a7;--green:#31c48d;--red:#ff5b5b;--yellow:#f6c453}
@@ -235,14 +226,6 @@ $('exportTop').addEventListener('click',exportData);$('exportBtn').addEventListe
 $('clearBtn').addEventListener('click',()=>{if(confirm('Tem certeza? Todos os dados locais serão apagados. Recomendamos exportar um backup antes.')){data=blank();localStorage.removeItem(KEY);render();toast('Dados locais apagados.')}});
 render();
 })();
-</script>
-<script>
-// Registro do service worker: necessário para instalação e funcionamento offline (HTTPS/GitHub Pages).
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Falha ao registrar o modo offline:', err));
-  });
-}
 </script>
 </body>
 </html>
