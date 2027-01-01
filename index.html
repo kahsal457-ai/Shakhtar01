@@ -1,0 +1,1509 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Shakhtar 2027 — Gestão de Elenco, Torneios e Agenda</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182133;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #eef2f7;
+      --muted: #9aa7bd;
+      --accent: #ff5a00;
+      --accent-2: #ff7b29;
+      --ok: #10b981;
+      --warn: #ff6a00;
+      --bad: #ef4444;
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #172033 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, sans-serif;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px 88px;
+    }
+
+    .hero {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(255, 90, 0, 0.18), rgba(18, 24, 38, 0.92));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-left {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      min-width: 240px;
+    }
+
+    #teamHeroImage {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 90, 0, 0.65);
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px;
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: #0b0f17;
+    }
+
+    .panel {
+      display: none;
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel.active { display: block; }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .badge.ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .badge.warn { background: rgba(255, 90, 0, 0.22); color: #ff9d5c; }
+    .badge.bad { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { border-color: rgba(255, 106, 0, 0.72); }
+    .btn.primary { background: var(--accent); color: #0b0f17; border-color: transparent; }
+    .btn.danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .btn.sm { padding: 5px 9px; font-size: 0.8rem; }
+
+    input, select, textarea {
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+
+    input[type="checkbox"] { width: auto; }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+
+    .table-wrap { overflow-x: auto; }
+
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      max-width: 680px;
+      width: calc(100% - 24px);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+
+    .dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .dialog-head h2 { margin: 0; font-size: 1.1rem; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid rgba(255, 106, 0, 0.62);
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .app-shell::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #c2410c, #ff5a00, #ff7b29, #ff5a00);
+      z-index: 900;
+    }
+
+    .hero {
+      border-color: rgba(255, 90, 0, 0.42);
+      background:
+        radial-gradient(circle at 92% 15%, rgba(255, 90, 0, 0.30), transparent 45%),
+        linear-gradient(135deg, rgba(255, 90, 0, 0.22), rgba(18, 24, 38, 0.94));
+    }
+
+    .kpi {
+      border-top: 2px solid rgba(255, 90, 0, 0.65);
+    }
+
+    .kpi-value {
+      color: var(--accent-2);
+    }
+
+    .card {
+      border-left: 3px solid rgba(255, 106, 0, 0.62);
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .card:hover {
+      border-color: rgba(255, 123, 41, 0.9);
+      transform: translateY(-1px);
+    }
+
+    th {
+      color: var(--accent-2);
+      border-bottom-color: rgba(255, 90, 0, 0.5);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255, 90, 0, 0.24);
+    }
+
+    .tab-btn:hover:not([aria-selected="true"]) {
+      color: var(--accent-2);
+      background: rgba(255, 90, 0, 0.14);
+    }
+
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .callup-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 8px;
+      background: #0b0f17;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .callup-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-left">
+        <img id="teamHeroImage" alt="Escudo do Shakhtar 2027" src="" />
+        <div>
+          <h1 id="teamTitle">Shakhtar 2027</h1>
+          <p id="teamSubtitle">Gestão de futsal: elenco, torneios, premiações, agenda, ranking e caixa</p>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn sm" data-action="open-team-modal">Editar time</button>
+        <button class="btn sm" data-action="export-json">Exportar JSON</button>
+        <button class="btn sm" data-action="trigger-import">Importar JSON</button>
+        <button class="btn sm danger" data-action="reset-data">Resetar</button>
+        <input id="importFileInput" type="file" accept="application/json" hidden />
+      </div>
+    </header>
+
+    <section class="kpis" id="kpiBar"></section>
+
+    <nav class="tabs" role="tablist" aria-label="Seções do Shakhtar 2027">
+      <button class="tab-btn" role="tab" aria-selected="true" data-action="switch-tab" data-tab="elenco">Elenco</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-action="switch-tab" data-tab="agenda">Agenda & Jogos</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-action="switch-tab" data-tab="torneios">Torneios & Prêmios</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-action="switch-tab" data-tab="ranking">Ranking</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-action="switch-tab" data-tab="financeiro">Financeiro</button>
+    </nav>
+
+    <!-- ELENCO -->
+    <section id="tab-elenco" class="panel active">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input id="playerSearch" type="search" placeholder="Buscar por nome, apelido ou posição..." style="width:240px" />
+          <select id="playerSort" style="width:185px">
+            <option value="number">Ordenar: Número</option>
+            <option value="name">Ordenar: Nome</option>
+            <option value="goals">Ordenar: Gols</option>
+            <option value="avg">Ordenar: Média/jogo</option>
+            <option value="presences">Ordenar: Presenças</option>
+            <option value="absences">Ordenar: Ausências</option>
+          </select>
+        </div>
+        <button class="btn primary" data-action="open-player-modal">+ Novo atleta</button>
+      </div>
+      <div id="playersGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- AGENDA -->
+    <section id="tab-agenda" class="panel">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <select id="eventFilter" style="width:180px">
+            <option value="all">Todos os jogos</option>
+            <option value="scheduled">Agendados</option>
+            <option value="finished">Encerrados</option>
+          </select>
+        </div>
+        <button class="btn primary" data-action="open-event-modal">+ Novo jogo</button>
+      </div>
+      <div id="eventsList" class="cards-grid"></div>
+    </section>
+
+    <!-- TORNEIOS -->
+    <section id="tab-torneios" class="panel">
+      <div class="kpis" id="trophyKpis" style="margin-top:0;margin-bottom:14px"></div>
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input id="tournamentSearch" type="search" placeholder="Buscar torneio, campeão ou premiado..." style="width:260px" />
+        </div>
+        <button class="btn primary" data-action="open-tournament-modal">+ Novo torneio</button>
+      </div>
+      <div id="tournamentsList" class="cards-grid"></div>
+    </section>
+
+    <!-- RANKING -->
+    <section id="tab-ranking" class="panel">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button class="btn sm" data-action="set-rank-mode" data-mode="total">Total</button>
+          <button class="btn sm" data-action="set-rank-mode" data-mode="avg">Média por jogo</button>
+          <button class="btn" data-action="copy-whatsapp-summary">Copiar resumo WhatsApp</button>
+          <button class="btn" data-action="copy-share-link">Copiar link leve</button>
+        </div>
+        <div id="teamEfficiencyBadge" class="badge ok">Aproveitamento: 0%</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Atleta</th>
+              <th>Pos.</th>
+              <th>J</th>
+              <th>VAI</th>
+              <th>NÃO</th>
+              <th>Gols</th>
+              <th>Média</th>
+              <th>GS (GK)</th>
+              <th>Prêmios</th>
+            </tr>
+          </thead>
+          <tbody id="rankingBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FINANCEIRO -->
+    <section id="tab-financeiro" class="panel">
+      <div class="kpis" id="financeKpis" style="margin-top:0;margin-bottom:14px"></div>
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <select id="financeFilter" style="width:180px">
+            <option value="all">Todos os lançamentos</option>
+            <option value="paid">Realizados</option>
+            <option value="pending">Pendentes</option>
+          </select>
+        </div>
+        <button class="btn primary" data-action="open-finance-modal">+ Novo lançamento</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th>Tipo</th>
+              <th>Status</th>
+              <th>Valor</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="financeBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <datalist id="rosterNamesList"></datalist>
+
+  <dialog id="mainDialog">
+    <div class="dialog-head">
+      <h2 id="dialogTitle">Modal</h2>
+      <button class="btn sm" data-action="close-dialog">✕</button>
+    </div>
+    <form id="dialogForm"></form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'shakhtar_2027_state_v1';
+
+      const DEFAULT_HERO_SVG =
+        'data:image/svg+xml;utf8,' +
+        encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ff5a00"/><stop offset="100%" stop-color="#7c2d12"/>
+            </linearGradient></defs>
+            <rect width="160" height="160" rx="28" fill="#121826"/>
+            <path d="M80 18 L134 42 L124 106 L80 144 L36 106 L26 42 Z" fill="url(#g)" stroke="#ff7b29" stroke-width="4"/><path d="M40 112 L120 112" stroke="#fde68a" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+            <text x="80" y="92" text-anchor="middle" fill="#0b0f17" font-family="system-ui,sans-serif" font-weight="900" font-size="38">S27</text>
+          </svg>`
+        );
+
+      const normalizeName = (s) =>
+        String(s || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .trim()
+          .toLowerCase();
+
+      const uid = (prefix = 'id') => `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
+
+      const fmtMoney = (v) =>
+        Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+      const createSeedState = () => ({
+        version: 1,
+        team: {
+          name: 'Shakhtar 2027',
+          subtitle: 'Gestão de futsal: elenco, torneios, premiações, agenda, ranking e caixa',
+          heroPhoto: DEFAULT_HERO_SVG
+        },
+        ui: {
+          activeTab: 'elenco',
+          rankMode: 'total'
+        },
+        players: [
+          { id: 'p1', name: 'Lucas Ferreira', nickname: 'Lukinha', number: 9, position: 'Pivô', photo: '', goalsConceded: 0 },
+          { id: 'p2', name: 'Rafael Souza', nickname: 'Rafa', number: 1, position: 'Goleiro', photo: '', goalsConceded: 3 },
+          { id: 'p3', name: 'Diego Martins', nickname: 'Diegão', number: 8, position: 'Ala', photo: '', goalsConceded: 0 },
+          { id: 'p4', name: 'Bruno Alves', nickname: 'Bruninho', number: 4, position: 'Fixo', photo: '', goalsConceded: 0 }
+        ],
+        events: [
+          {
+            id: 'e1',
+            date: '2027-01-10',
+            time: '19:30',
+            opponent: 'Atlético Gravataí',
+            opponentPhoto: '',
+            venue: 'Arena Itacolomi',
+            notes: 'Chegar 30 min antes',
+            status: 'finished',
+            scoreFor: 4,
+            scoreAgainst: 3,
+            callups: { p1: 'vai', p2: 'vai', p3: 'vai', p4: 'nao' },
+            goalsByPlayer: { p1: 3, p3: 1 },
+            concededByGoalkeeper: { p2: 3 }
+          },
+          {
+            id: 'e2',
+            date: '2027-01-17',
+            time: '20:00',
+            opponent: 'União Morungava',
+            opponentPhoto: '',
+            venue: 'Quadra Central',
+            notes: 'Levar coletes',
+            status: 'scheduled',
+            scoreFor: 0,
+            scoreAgainst: 0,
+            callups: { p1: 'vai', p2: 'vai', p3: 'pendente', p4: 'vai' },
+            goalsByPlayer: {},
+            concededByGoalkeeper: {}
+          }
+        ],
+        tournaments: [
+          {
+            id: 't1',
+            name: 'Copa Verão RS',
+            year: 2026,
+            placement: 1,
+            trophyPhoto: '',
+            awards: {
+              topScorer: 'Lukinha',
+              topScorerGoals: 7,
+              bestGoalkeeper: 'Rafa',
+              bestGoalkeeperConceded: 2,
+              bestCoach: 'Comissão Shakhtar',
+              mvp: 'Diegão'
+            }
+          }
+        ],
+        finance: [
+          { id: 'f1', date: '2027-01-05', description: 'Mensalidade elenco (jan)', type: 'income', status: 'paid', amount: 480 },
+          { id: 'f2', date: '2027-01-10', description: 'Taxa de arbitragem', type: 'expense', status: 'paid', amount: 180 },
+          { id: 'f3', date: '2027-01-17', description: 'Reserva de quadra', type: 'expense', status: 'pending', amount: 220 }
+        ]
+      });
+
+      let state = loadState();
+      let editingId = null;
+      let editingKind = null;
+      let pendingPhotoDataUrl = '';
+      let pendingSecondaryPhotoDataUrl = '';
+
+      function loadState() {
+        try {
+          const hash = window.location.hash || '';
+          if (hash.startsWith('#s=')) {
+            const raw = decodeURIComponent(hash.slice(3));
+            const parsed = JSON.parse(atob(raw));
+            if (parsed && Array.isArray(parsed.players)) return sanitizeState(parsed);
+          }
+        } catch (_) {}
+
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createSeedState();
+          return sanitizeState(JSON.parse(raw));
+        } catch (_) {
+          return createSeedState();
+        }
+      }
+
+      function sanitizeState(raw) {
+        const seed = createSeedState();
+        return {
+          version: 1,
+          team: { ...seed.team, ...(raw.team || {}), heroPhoto: (raw.team && raw.team.heroPhoto) || DEFAULT_HERO_SVG },
+          ui: { ...seed.ui, ...(raw.ui || {}) },
+          players: Array.isArray(raw.players) ? raw.players : seed.players,
+          events: Array.isArray(raw.events) ? raw.events : seed.events,
+          tournaments: Array.isArray(raw.tournaments) ? raw.tournaments : seed.tournaments,
+          finance: Array.isArray(raw.finance) ? raw.finance : seed.finance
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          toast('Aviso: limite de armazenamento local atingido.');
+        }
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      // Pipeline de imagem leve via <canvas>
+      function compressImageFile(file, maxDim = 420, pngMaxBytes = 120000) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxDim || height > maxDim) {
+                const ratio = Math.min(maxDim / width, maxDim / height);
+                width = Math.max(1, Math.round(width * ratio));
+                height = Math.max(1, Math.round(height * ratio));
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+
+              if (file.type === 'image/png') {
+                const pngUrl = canvas.toDataURL('image/png');
+                const approxBytes = Math.round((pngUrl.length * 3) / 4);
+                if (approxBytes <= pngMaxBytes) {
+                  return resolve(pngUrl);
+                }
+              }
+              resolve(canvas.toDataURL('image/jpeg', 0.78));
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function computeStats() {
+        const stats = new Map();
+        for (const p of state.players) {
+          stats.set(p.id, {
+            player: p,
+            games: 0,
+            vai: 0,
+            nao: 0,
+            goals: 0,
+            conceded: Number(p.goalsConceded || 0),
+            awards: 0,
+            titles: 0
+          });
+        }
+
+        let wins = 0, draws = 0, losses = 0, finishedCount = 0;
+
+        for (const ev of state.events) {
+          const callups = ev.callups || {};
+          for (const [pid, status] of Object.entries(callups)) {
+            const st = stats.get(pid);
+            if (!st) continue;
+            if (status === 'vai') st.vai += 1;
+            if (status === 'nao') st.nao += 1;
+          }
+
+          if (ev.status === 'finished') {
+            finishedCount += 1;
+            const sf = Number(ev.scoreFor || 0);
+            const sa = Number(ev.scoreAgainst || 0);
+            if (sf > sa) wins += 1;
+            else if (sf === sa) draws += 1;
+            else losses += 1;
+
+            for (const [pid, status] of Object.entries(callups)) {
+              const st = stats.get(pid);
+              if (st && status === 'vai') st.games += 1;
+            }
+            for (const [pid, g] of Object.entries(ev.goalsByPlayer || {})) {
+              const st = stats.get(pid);
+              if (st) st.goals += Number(g || 0);
+            }
+            for (const [pid, c] of Object.entries(ev.concededByGoalkeeper || {})) {
+              const st = stats.get(pid);
+              if (st) st.conceded += Number(c || 0);
+            }
+          }
+        }
+
+        const nameToIds = new Map();
+        for (const p of state.players) {
+          for (const label of [p.name, p.nickname]) {
+            const key = normalizeName(label);
+            if (!key) continue;
+            if (!nameToIds.has(key)) nameToIds.set(key, []);
+            nameToIds.get(key).push(p.id);
+          }
+        }
+
+        const trophyCounts = { 1: 0, 2: 0, 3: 0, 4: 0, participacoes: state.tournaments.length };
+        for (const t of state.tournaments) {
+          const pl = Number(t.placement || 0);
+          if (trophyCounts[pl] !== undefined) trophyCounts[pl] += 1;
+
+          const aw = t.awards || {};
+          const awardNames = [aw.topScorer, aw.bestGoalkeeper, aw.bestCoach, aw.mvp].filter(Boolean);
+          for (const label of awardNames) {
+            const ids = nameToIds.get(normalizeName(label)) || [];
+            for (const id of ids) {
+              const st = stats.get(id);
+              if (st) st.awards += 1;
+            }
+          }
+          if (pl === 1) {
+            for (const st of stats.values()) st.titles += 1;
+          }
+        }
+
+        const efficiency = finishedCount > 0
+          ? Math.round(((wins * 3 + draws) / (finishedCount * 3)) * 100)
+          : 0;
+
+        return { stats, wins, draws, losses, finishedCount, efficiency, trophyCounts };
+      }
+
+      function renderAll() {
+        document.getElementById('teamTitle').textContent = state.team.name || 'Shakhtar 2027';
+        document.getElementById('teamSubtitle').textContent = state.team.subtitle || '';
+        document.getElementById('teamHeroImage').src = state.team.heroPhoto || DEFAULT_HERO_SVG;
+
+        // Datalist de atletas
+        const dl = document.getElementById('rosterNamesList');
+        const names = new Set();
+        state.players.forEach((p) => {
+          if (p.nickname) names.add(p.nickname);
+          if (p.name) names.add(p.name);
+        });
+        dl.innerHTML = [...names].map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
+
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === state.ui.activeTab;
+          btn.setAttribute('aria-selected', String(active));
+        });
+        document.querySelectorAll('.panel').forEach((panel) => {
+          panel.classList.toggle('active', panel.id === `tab-${state.ui.activeTab}`);
+        });
+
+        const computed = computeStats();
+        renderKpis(computed);
+        renderPlayers(computed);
+        renderEvents();
+        renderTournaments(computed);
+        renderRanking(computed);
+        renderFinance();
+      }
+
+      function renderKpis(computed) {
+        const paidIn = state.finance.filter((f) => f.type === 'income' && f.status === 'paid').reduce((s, f) => s + Number(f.amount || 0), 0);
+        const paidOut = state.finance.filter((f) => f.type === 'expense' && f.status === 'paid').reduce((s, f) => s + Number(f.amount || 0), 0);
+        const balance = paidIn - paidOut;
+
+        document.getElementById('kpiBar').innerHTML = `
+          <div class="kpi"><div class="kpi-label">Elenco</div><div class="kpi-value">${state.players.length}</div></div>
+          <div class="kpi"><div class="kpi-label">Jogos encerrados</div><div class="kpi-value">${computed.finishedCount}</div></div>
+          <div class="kpi"><div class="kpi-label">Aproveitamento</div><div class="kpi-value">${computed.efficiency}%</div></div>
+          <div class="kpi"><div class="kpi-label">Títulos (1º)</div><div class="kpi-value">${computed.trophyCounts[1]}</div></div>
+          <div class="kpi"><div class="kpi-label">Caixa realizado</div><div class="kpi-value">${fmtMoney(balance)}</div></div>
+        `;
+      }
+
+      function renderPlayers(computed) {
+        const q = normalizeName(document.getElementById('playerSearch').value);
+        const sort = document.getElementById('playerSort').value;
+
+        let rows = [...computed.stats.values()].filter(({ player }) => {
+          if (!q) return true;
+          return normalizeName(`${player.name} ${player.nickname} ${player.position} ${player.number}`).includes(q);
+        });
+
+        rows.sort((a, b) => {
+          const avgA = a.games ? a.goals / a.games : 0;
+          const avgB = b.games ? b.goals / b.games : 0;
+          if (sort === 'name') return a.player.name.localeCompare(b.player.name);
+          if (sort === 'goals') return b.goals - a.goals;
+          if (sort === 'avg') return avgB - avgA;
+          if (sort === 'presences') return b.vai - a.vai;
+          if (sort === 'absences') return b.nao - a.nao;
+          return Number(a.player.number || 999) - Number(b.player.number || 999);
+        });
+
+        const grid = document.getElementById('playersGrid');
+        if (!rows.length) {
+          grid.innerHTML = '<p class="muted">Nenhum atleta encontrado.</p>';
+          return;
+        }
+
+        grid.innerHTML = rows.map(({ player, games, vai, nao, goals, conceded, awards }) => {
+          const avg = games ? (goals / games).toFixed(2) : '0.00';
+          const photo = player.photo || DEFAULT_HERO_SVG;
+          return `
+            <article class="card">
+              <div class="card-top">
+                <img class="avatar" src="${photo}" alt="${escapeHtml(player.name)}" />
+                <div>
+                  <strong>#${player.number ?? '-'} ${escapeHtml(player.nickname || player.name)}</strong>
+                  <div class="muted">${escapeHtml(player.name)} · <span class="badge">${escapeHtml(player.position || 'EL')}</span></div>
+                </div>
+              </div>
+              <div class="row-actions">
+                <span class="badge ok">J: ${games}</span>
+                <span class="badge">Gols: ${goals}</span>
+                <span class="badge">Média: ${avg}</span>
+                <span class="badge">VAI ${vai} / NÃO ${nao}</span>
+                ${player.position === 'Goleiro' ? `<span class="badge warn">GS: ${conceded}</span>` : ''}
+                ${awards ? `<span class="badge ok">Prêmios: ${awards}</span>` : ''}
+              </div>
+              <div class="row-actions">
+                <button class="btn sm" data-action="open-player-modal" data-id="${player.id}">Editar</button>
+                <button class="btn sm danger" data-action="delete-player" data-id="${player.id}">Excluir</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderEvents() {
+        const filter = document.getElementById('eventFilter').value;
+        const list = state.events
+          .filter((e) => filter === 'all' || e.status === filter)
+          .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+        const container = document.getElementById('eventsList');
+        if (!list.length) {
+          container.innerHTML = '<p class="muted">Nenhum jogo nesse filtro.</p>';
+          return;
+        }
+
+        container.innerHTML = list.map((ev) => {
+          const callups = ev.callups || {};
+          const vaiCount = Object.values(callups).filter((v) => v === 'vai').length;
+          const naoCount = Object.values(callups).filter((v) => v === 'nao').length;
+          const isFinished = ev.status === 'finished';
+          const oppImg = ev.opponentPhoto || DEFAULT_HERO_SVG;
+          return `
+            <article class="card">
+              <div class="card-top">
+                <img class="avatar" src="${oppImg}" alt="${escapeHtml(ev.opponent)}" />
+                <div>
+                  <strong>${escapeHtml(state.team.name)} ${isFinished ? `${ev.scoreFor} x ${ev.scoreAgainst}` : 'vs'} ${escapeHtml(ev.opponent)}</strong>
+                  <div class="muted">${escapeHtml(ev.date)} às ${escapeHtml(ev.time || '--:--')} · ${escapeHtml(ev.venue || 'Local a definir')}</div>
+                </div>
+              </div>
+              <div class="row-actions">
+                <span class="badge ${isFinished ? 'ok' : 'warn'}">${isFinished ? 'Encerrado' : 'Agendado'}</span>
+                <span class="badge ok">VAI: ${vaiCount}</span>
+                <span class="badge bad">NÃO: ${naoCount}</span>
+              </div>
+              ${ev.notes ? `<div class="muted">${escapeHtml(ev.notes)}</div>` : ''}
+              <div class="row-actions">
+                <button class="btn sm" data-action="open-callup-modal" data-id="${ev.id}">Convocação</button>
+                <button class="btn sm" data-action="open-event-modal" data-id="${ev.id}">Editar</button>
+                ${!isFinished ? `<button class="btn sm primary" data-action="open-finish-event-modal" data-id="${ev.id}">Encerrar jogo</button>` : ''}
+                <button class="btn sm danger" data-action="delete-event" data-id="${ev.id}">Excluir</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderTournaments(computed) {
+        const tc = computed.trophyCounts;
+        document.getElementById('trophyKpis').innerHTML = `
+          <div class="kpi"><div class="kpi-label">1º Lugar</div><div class="kpi-value">${tc[1]}</div></div>
+          <div class="kpi"><div class="kpi-label">2º Lugar</div><div class="kpi-value">${tc[2]}</div></div>
+          <div class="kpi"><div class="kpi-label">3º Lugar</div><div class="kpi-value">${tc[3]}</div></div>
+          <div class="kpi"><div class="kpi-label">4º Lugar</div><div class="kpi-value">${tc[4]}</div></div>
+          <div class="kpi"><div class="kpi-label">Participações</div><div class="kpi-value">${tc.participacoes}</div></div>
+        `;
+
+        const q = normalizeName(document.getElementById('tournamentSearch').value);
+        const list = state.tournaments.filter((t) => {
+          if (!q) return true;
+          const aw = t.awards || {};
+          return normalizeName(`${t.name} ${t.year} ${aw.topScorer} ${aw.bestGoalkeeper} ${aw.bestCoach} ${aw.mvp}`).includes(q);
+        });
+
+        const container = document.getElementById('tournamentsList');
+        if (!list.length) {
+          container.innerHTML = '<p class="muted">Nenhum torneio cadastrado.</p>';
+          return;
+        }
+
+        container.innerHTML = list.map((t) => {
+          const aw = t.awards || {};
+          const img = t.trophyPhoto || DEFAULT_HERO_SVG;
+          return `
+            <article class="card">
+              <div class="card-top">
+                <img class="avatar" src="${img}" alt="${escapeHtml(t.name)}" />
+                <div>
+                  <strong>${escapeHtml(t.name)} (${escapeHtml(String(t.year || ''))})</strong>
+                  <div class="muted"><span class="badge ${t.placement === 1 ? 'ok' : 'warn'}">${t.placement || '-'}º Lugar</span></div>
+                </div>
+              </div>
+              <div class="muted">
+                ${aw.topScorer ? `Artilheiro: <strong>${escapeHtml(aw.topScorer)}</strong> (${aw.topScorerGoals || 0} gols)<br>` : ''}
+                ${aw.bestGoalkeeper ? `Goleiro: <strong>${escapeHtml(aw.bestGoalkeeper)}</strong> (${aw.bestGoalkeeperConceded || 0} GS)<br>` : ''}
+                ${aw.bestCoach ? `Técnico: <strong>${escapeHtml(aw.bestCoach)}</strong><br>` : ''}
+                ${aw.mvp ? `Destaque: <strong>${escapeHtml(aw.mvp)}</strong>` : ''}
+              </div>
+              <div class="row-actions">
+                <button class="btn sm" data-action="copy-tournament-wa" data-id="${t.id}">Resumo WhatsApp</button>
+                <button class="btn sm" data-action="open-tournament-modal" data-id="${t.id}">Editar</button>
+                <button class="btn sm danger" data-action="delete-tournament" data-id="${t.id}">Excluir</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderRanking(computed) {
+        const mode = state.ui.rankMode;
+        document.querySelectorAll('[data-action="set-rank-mode"]').forEach((btn) => {
+          btn.classList.toggle('primary', btn.dataset.mode === mode); btn.style.boxShadow = btn.dataset.mode === mode ? '0 0 0 1px rgba(255,123,41,0.85)' : 'none';
+        });
+        document.getElementById('teamEfficiencyBadge').textContent =
+          `Aproveitamento: ${computed.efficiency}% (${computed.wins}V ${computed.draws}E ${computed.losses}D)`;
+
+        const rows = [...computed.stats.values()].sort((a, b) => {
+          if (mode === 'avg') {
+            const avgA = a.games ? a.goals / a.games : 0;
+            const avgB = b.games ? b.goals / b.games : 0;
+            return avgB - avgA || b.goals - a.goals;
+          }
+          return b.goals - a.goals || b.games - a.games;
+        });
+
+        document.getElementById('rankingBody').innerHTML = rows.map(({ player, games, vai, nao, goals, conceded, awards }, idx) => {
+          const avg = games ? (goals / games).toFixed(2) : '0.00';
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${escapeHtml(player.nickname || player.name)}</strong></td>
+              <td>${escapeHtml(player.position || '-')}</td>
+              <td>${games}</td>
+              <td>${vai}</td>
+              <td>${nao}</td>
+              <td><strong>${goals}</strong></td>
+              <td>${avg}</td>
+              <td>${player.position === 'Goleiro' ? conceded : '-'}</td>
+              <td>${awards}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderFinance() {
+        const paidIn = state.finance.filter((f) => f.type === 'income' && f.status === 'paid').reduce((s, f) => s + Number(f.amount || 0), 0);
+        const paidOut = state.finance.filter((f) => f.type === 'expense' && f.status === 'paid').reduce((s, f) => s + Number(f.amount || 0), 0);
+        const pendIn = state.finance.filter((f) => f.type === 'income' && f.status === 'pending').reduce((s, f) => s + Number(f.amount || 0), 0);
+        const pendOut = state.finance.filter((f) => f.type === 'expense' && f.status === 'pending').reduce((s, f) => s + Number(f.amount || 0), 0);
+
+        document.getElementById('financeKpis').innerHTML = `
+          <div class="kpi"><div class="kpi-label">Caixa realizado</div><div class="kpi-value">${fmtMoney(paidIn - paidOut)}</div></div>
+          <div class="kpi"><div class="kpi-label">Entradas pagas</div><div class="kpi-value">${fmtMoney(paidIn)}</div></div>
+          <div class="kpi"><div class="kpi-label">Saídas pagas</div><div class="kpi-value">${fmtMoney(paidOut)}</div></div>
+          <div class="kpi"><div class="kpi-label">A receber</div><div class="kpi-value">${fmtMoney(pendIn)}</div></div>
+          <div class="kpi"><div class="kpi-label">A pagar</div><div class="kpi-value">${fmtMoney(pendOut)}</div></div>
+        `;
+
+        const filter = document.getElementById('financeFilter').value;
+        const rows = state.finance.filter((f) => filter === 'all' || f.status === filter);
+
+        document.getElementById('financeBody').innerHTML = rows.map((f) => `
+          <tr>
+            <td>${escapeHtml(f.date || '')}</td>
+            <td>${escapeHtml(f.description || '')}</td>
+            <td><span class="badge ${f.type === 'income' ? 'ok' : 'bad'}">${f.type === 'income' ? 'Entrada' : 'Saída'}</span></td>
+            <td><span class="badge ${f.status === 'paid' ? 'ok' : 'warn'}">${f.status === 'paid' ? 'Pago' : 'Pendente'}</span></td>
+            <td><strong>${fmtMoney(f.amount)}</strong></td>
+            <td class="row-actions">
+              <button class="btn sm" data-action="toggle-finance-status" data-id="${f.id}">${f.status === 'paid' ? 'Marcar pendente' : 'Marcar pago'}</button>
+              <button class="btn sm danger" data-action="delete-finance" data-id="${f.id}">Excluir</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // Modais
+      const dialog = document.getElementById('mainDialog');
+      const form = document.getElementById('dialogForm');
+
+      function openDialog(title, kind, id, bodyHtml) {
+        editingKind = kind;
+        editingId = id || null;
+        pendingPhotoDataUrl = '';
+        pendingSecondaryPhotoDataUrl = '';
+        document.getElementById('dialogTitle').textContent = title;
+        form.innerHTML = `${bodyHtml}
+          <div class="row-actions" style="margin-top:14px;justify-content:flex-end">
+            <button type="button" class="btn" data-action="close-dialog">Cancelar</button>
+            <button type="submit" class="btn primary">Salvar</button>
+          </div>`;
+        dialog.showModal();
+      }
+
+      function closeDialog() {
+        dialog.close();
+        editingKind = null;
+        editingId = null;
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+
+        if (editingKind === 'team') {
+          state.team.name = String(fd.get('name') || 'Shakhtar 2027').trim();
+          state.team.subtitle = String(fd.get('subtitle') || '').trim();
+          if (pendingPhotoDataUrl) state.team.heroPhoto = pendingPhotoDataUrl;
+        } else if (editingKind === 'player') {
+          const payload = {
+            id: editingId || uid('p'),
+            name: String(fd.get('name') || '').trim(),
+            nickname: String(fd.get('nickname') || '').trim(),
+            number: Number(fd.get('number') || 0),
+            position: String(fd.get('position') || 'Ala'),
+            goalsConceded: Number(fd.get('goalsConceded') || 0),
+            photo: pendingPhotoDataUrl || (state.players.find((p) => p.id === editingId)?.photo || '')
+          };
+          if (!payload.name) return toast('Informe o nome do atleta.');
+          const idx = state.players.findIndex((p) => p.id === editingId);
+          if (idx >= 0) state.players[idx] = payload;
+          else state.players.push(payload);
+        } else if (editingKind === 'event') {
+          const existing = state.events.find((ev) => ev.id === editingId);
+          const payload = {
+            id: editingId || uid('e'),
+            date: String(fd.get('date') || ''),
+            time: String(fd.get('time') || ''),
+            opponent: String(fd.get('opponent') || '').trim(),
+            venue: String(fd.get('venue') || '').trim(),
+            notes: String(fd.get('notes') || '').trim(),
+            opponentPhoto: pendingPhotoDataUrl || existing?.opponentPhoto || '',
+            status: existing?.status || 'scheduled',
+            scoreFor: existing?.scoreFor || 0,
+            scoreAgainst: existing?.scoreAgainst || 0,
+            callups: existing?.callups || {},
+            goalsByPlayer: existing?.goalsByPlayer || {},
+            concededByGoalkeeper: existing?.concededByGoalkeeper || {}
+          };
+          if (!payload.opponent || !payload.date) return toast('Informe data e adversário.');
+          const idx = state.events.findIndex((ev) => ev.id === editingId);
+          if (idx >= 0) state.events[idx] = payload;
+          else state.events.push(payload);
+        } else if (editingKind === 'callup') {
+          const ev = state.events.find((x) => x.id === editingId);
+          if (!ev) return;
+          const callups = {};
+          for (const p of state.players) {
+            callups[p.id] = fd.get(`call_${p.id}`) || 'pendente';
+          }
+          ev.callups = callups;
+        } else if (editingKind === 'finish-event') {
+          const ev = state.events.find((x) => x.id === editingId);
+          if (!ev) return;
+          const sf = Number(fd.get('scoreFor') || 0);
+          const sa = Number(fd.get('scoreAgainst') || 0);
+          const goalsByPlayer = {};
+          let sumGoals = 0;
+          for (const p of state.players) {
+            const g = Number(fd.get(`goal_${p.id}`) || 0);
+            if (g > 0) { goalsByPlayer[p.id] = g; sumGoals += g; }
+          }
+          const concededByGoalkeeper = {};
+          let sumGk = 0;
+          for (const p of state.players.filter((x) => x.position === 'Goleiro')) {
+            const c = Number(fd.get(`gk_${p.id}`) || 0);
+            if (c > 0) { concededByGoalkeeper[p.id] = c; sumGk += c; }
+          }
+          if (sumGoals !== sf && !window.confirm(`Soma de gols (${sumGoals}) difere do placar a favor (${sf}). Encerrar mesmo assim?`)) return;
+          if (sumGk !== sa && state.players.some((x) => x.position === 'Goleiro') && !window.confirm(`Gols sofridos por goleiro (${sumGk}) diferem do placar contra (${sa}). Encerrar mesmo assim?`)) return;
+          ev.status = 'finished';
+          ev.scoreFor = sf;
+          ev.scoreAgainst = sa;
+          ev.goalsByPlayer = goalsByPlayer;
+          ev.concededByGoalkeeper = concededByGoalkeeper;
+        } else if (editingKind === 'tournament') {
+          const existing = state.tournaments.find((t) => t.id === editingId);
+          const payload = {
+            id: editingId || uid('t'),
+            name: String(fd.get('name') || '').trim(),
+            year: Number(fd.get('year') || 2027),
+            placement: Number(fd.get('placement') || 1),
+            trophyPhoto: pendingPhotoDataUrl || existing?.trophyPhoto || '',
+            awards: {
+              topScorer: String(fd.get('topScorer') || '').trim(),
+              topScorerGoals: Number(fd.get('topScorerGoals') || 0),
+              bestGoalkeeper: String(fd.get('bestGoalkeeper') || '').trim(),
+              bestGoalkeeperConceded: Number(fd.get('bestGoalkeeperConceded') || 0),
+              bestCoach: String(fd.get('bestCoach') || '').trim(),
+              mvp: String(fd.get('mvp') || '').trim()
+            }
+          };
+          if (!payload.name) return toast('Informe o nome do torneio.');
+          const idx = state.tournaments.findIndex((t) => t.id === editingId);
+          if (idx >= 0) state.tournaments[idx] = payload;
+          else state.tournaments.push(payload);
+        } else if (editingKind === 'finance') {
+          const payload = {
+            id: uid('f'),
+            date: String(fd.get('date') || new Date().toISOString().slice(0, 10)),
+            description: String(fd.get('description') || '').trim(),
+            type: String(fd.get('type') || 'income'),
+            status: String(fd.get('status') || 'paid'),
+            amount: Math.max(0, Number(fd.get('amount') || 0))
+          };
+          if (!payload.description) return toast('Informe a descrição.');
+          state.finance.unshift(payload);
+        }
+
+        saveState();
+        closeDialog();
+        renderAll();
+        toast('Salvo com sucesso.');
+      });
+
+      // Delegação global de cliques
+      document.addEventListener('click', async (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+        const id = target.dataset.id;
+
+        if (action === 'switch-tab') {
+          state.ui.activeTab = target.dataset.tab;
+          saveState();
+          renderAll();
+        } else if (action === 'set-rank-mode') {
+          state.ui.rankMode = target.dataset.mode;
+          saveState();
+          renderAll();
+        } else if (action === 'close-dialog') {
+          closeDialog();
+        } else if (action === 'open-team-modal') {
+          openDialog('Editar time', 'team', null, `
+            <div class="form-grid">
+              <label>Nome do time<input name="name" value="${escapeAttr(state.team.name)}" required /></label>
+              <label>Subtítulo<input name="subtitle" value="${escapeAttr(state.team.subtitle)}" /></label>
+              <label>Escudo / Foto (compressão automática)<input type="file" accept="image/*" data-photo-slot="main" /></label>
+            </div>
+          `);
+        } else if (action === 'open-player-modal') {
+          const p = state.players.find((x) => x.id === id) || {};
+          openDialog(p.id ? 'Editar atleta' : 'Novo atleta', 'player', p.id || null, `
+            <div class="form-grid">
+              <label>Nome completo<input name="name" value="${escapeAttr(p.name || '')}" required /></label>
+              <label>Apelido<input name="nickname" list="rosterNamesList" value="${escapeAttr(p.nickname || '')}" /></label>
+              <label>Número<input type="number" name="number" value="${p.number ?? ''}" min="0" max="99" /></label>
+              <label>Posição
+                <select name="position">
+                  ${['Goleiro', 'Fixo', 'Ala', 'Pivô'].map((pos) =>
+                    `<option value="${pos}" ${p.position === pos ? 'selected' : ''}>${pos}</option>`
+                  ).join('')}
+                </select>
+              </label>
+              <label>Gols sofridos iniciais (GK)<input type="number" name="goalsConceded" value="${p.goalsConceded || 0}" min="0" /></label>
+              <label>Foto do atleta<input type="file" accept="image/*" data-photo-slot="main" /></label>
+            </div>
+          `);
+        } else if (action === 'delete-player') {
+          if (!window.confirm('Remover este atleta?')) return;
+          state.players = state.players.filter((p) => p.id !== id);
+          saveState();
+          renderAll();
+        } else if (action === 'open-event-modal') {
+          const ev = state.events.find((x) => x.id === id) || {};
+          openDialog(ev.id ? 'Editar jogo' : 'Novo jogo', 'event', ev.id || null, `
+            <div class="form-grid">
+              <label>Data<input type="date" name="date" value="${escapeAttr(ev.date || '')}" required /></label>
+              <label>Horário<input type="time" name="time" value="${escapeAttr(ev.time || '19:30')}" /></label>
+              <label>Adversário<input name="opponent" value="${escapeAttr(ev.opponent || '')}" required /></label>
+              <label>Local<input name="venue" value="${escapeAttr(ev.venue || '')}" /></label>
+              <label>Escudo do adversário<input type="file" accept="image/*" data-photo-slot="main" /></label>
+              <label style="grid-column:1/-1">Observações<textarea name="notes" rows="2">${escapeHtml(ev.notes || '')}</textarea></label>
+            </div>
+          `);
+        } else if (action === 'open-callup-modal') {
+          const ev = state.events.find((x) => x.id === id);
+          if (!ev) return;
+          const callups = ev.callups || {};
+          const items = state.players.map((p) => {
+            const st = callups[p.id] || 'pendente';
+            return `
+              <div class="callup-item">
+                <span>#${p.number ?? '-'} ${escapeHtml(p.nickname || p.name)}</span>
+                <select name="call_${p.id}" style="width:105px">
+                  <option value="pendente" ${st === 'pendente' ? 'selected' : ''}>Pendente</option>
+                  <option value="vai" ${st === 'vai' ? 'selected' : ''}>VAI</option>
+                  <option value="nao" ${st === 'nao' ? 'selected' : ''}>NÃO VAI</option>
+                </select>
+              </div>
+            `;
+          }).join('');
+          openDialog(`Convocação — ${ev.opponent}`, 'callup', ev.id, `<div class="callup-list">${items}</div>`);
+        } else if (action === 'open-finish-event-modal') {
+          const ev = state.events.find((x) => x.id === id);
+          if (!ev) return;
+          const gMap = ev.goalsByPlayer || {};
+          const cMap = ev.concededByGoalkeeper || {};
+          const goalInputs = state.players.map((p) => `
+            <label>${escapeHtml(p.nickname || p.name)} (gols)
+              <input type="number" name="goal_${p.id}" min="0" value="${gMap[p.id] || 0}" />
+            </label>
+          `).join('');
+          const gkInputs = state.players.filter((p) => p.position === 'GOL').map((p) => `
+            <label>GK ${escapeHtml(p.nickname || p.name)} (GS)
+              <input type="number" name="gk_${p.id}" min="0" value="${cMap[p.id] || 0}" />
+            </label>
+          `).join('');
+          openDialog(`Encerrar — ${ev.opponent}`, 'finish-event', ev.id, `
+            <div class="form-grid" style="margin-bottom:12px">
+              <label>Placar ${escapeHtml(state.team.name)}<input type="number" name="scoreFor" min="0" value="${ev.scoreFor || 0}" required /></label>
+              <label>Placar ${escapeHtml(ev.opponent)}<input type="number" name="scoreAgainst" min="0" value="${ev.scoreAgainst || 0}" required /></label>
+            </div>
+            <div class="form-grid">${goalInputs}${gkInputs}</div>
+          `);
+        } else if (action === 'delete-event') {
+          if (!window.confirm('Excluir este jogo?')) return;
+          state.events = state.events.filter((ev) => ev.id !== id);
+          saveState();
+          renderAll();
+        } else if (action === 'open-tournament-modal') {
+          const t = state.tournaments.find((x) => x.id === id) || {};
+          const aw = t.awards || {};
+          openDialog(t.id ? 'Editar torneio' : 'Novo torneio', 'tournament', t.id || null, `
+            <div class="form-grid">
+              <label>Nome do torneio<input name="name" value="${escapeAttr(t.name || '')}" required /></label>
+              <label>Ano<input type="number" name="year" value="${t.year || 2027}" /></label>
+              <label>Colocação
+                <select name="placement">
+                  ${[1, 2, 3, 4].map((pl) => `<option value="${pl}" ${t.placement === pl ? 'selected' : ''}>${pl}º Lugar</option>`).join('')}
+                </select>
+              </label>
+              <label>Foto / Troféu<input type="file" accept="image/*" data-photo-slot="main" /></label>
+              <label>Artilheiro<input name="topScorer" list="rosterNamesList" value="${escapeAttr(aw.topScorer || '')}" /></label>
+              <label>Gols do artilheiro<input type="number" name="topScorerGoals" min="0" value="${aw.topScorerGoals || 0}" /></label>
+              <label>Goleiro menos vazado<input name="bestGoalkeeper" list="rosterNamesList" value="${escapeAttr(aw.bestGoalkeeper || '')}" /></label>
+              <label>Gols sofridos (GK)<input type="number" name="bestGoalkeeperConceded" min="0" value="${aw.bestGoalkeeperConceded || 0}" /></label>
+              <label>Melhor técnico<input name="bestCoach" value="${escapeAttr(aw.bestCoach || '')}" /></label>
+              <label>Destaque / Craque<input name="mvp" list="rosterNamesList" value="${escapeAttr(aw.mvp || '')}" /></label>
+            </div>
+          `);
+        } else if (action === 'delete-tournament') {
+          if (!window.confirm('Excluir este torneio?')) return;
+          state.tournaments = state.tournaments.filter((t) => t.id !== id);
+          saveState();
+          renderAll();
+        } else if (action === 'copy-tournament-wa') {
+          const t = state.tournaments.find((x) => x.id === id);
+          if (!t) return;
+          const aw = t.awards || {};
+          const lines = [
+            `🏆 *${t.name}* (${t.year}) — ${t.placement}º Lugar`,
+            aw.topScorer ? `⚽ Artilheiro: ${aw.topScorer} (${aw.topScorerGoals || 0} gols)` : '',
+            aw.bestGoalkeeper ? `🧤 Goleiro: ${aw.bestGoalkeeper} (${aw.bestGoalkeeperConceded || 0} GS)` : '',
+            aw.bestCoach ? `📋 Técnico: ${aw.bestCoach}` : '',
+            aw.mvp ? `⭐ Destaque: ${aw.mvp}` : ''
+          ].filter(Boolean).join('\n');
+          navigator.clipboard?.writeText(lines);
+          toast('Resumo do torneio copiado.');
+        } else if (action === 'open-finance-modal') {
+          openDialog('Novo lançamento', 'finance', null, `
+            <div class="form-grid">
+              <label>Data<input type="date" name="date" value="${new Date().toISOString().slice(0, 10)}" required /></label>
+              <label>Descrição<input name="description" required /></label>
+              <label>Tipo
+                <select name="type">
+                  <option value="income">Entrada</option>
+                  <option value="expense">Saída</option>
+                </select>
+              </label>
+              <label>Status
+                <select name="status">
+                  <option value="paid">Pago / Realizado</option>
+                  <option value="pending">Pendente</option>
+                </select>
+              </label>
+              <label>Valor (R$)<input type="number" step="0.01" min="0" name="amount" required /></label>
+            </div>
+          `);
+        } else if (action === 'toggle-finance-status') {
+          const item = state.finance.find((f) => f.id === id);
+          if (!item) return;
+          item.status = item.status === 'paid' ? 'pending' : 'paid';
+          saveState();
+          renderAll();
+        } else if (action === 'delete-finance') {
+          state.finance = state.finance.filter((f) => f.id !== id);
+          saveState();
+          renderAll();
+        } else if (action === 'copy-whatsapp-summary') {
+          const computed = computeStats();
+          const top = [...computed.stats.values()].sort((a, b) => b.goals - a.goals).slice(0, 5);
+          const text = [
+            `⚽ *${state.team.name}* — Aproveitamento ${computed.efficiency}% (${computed.wins}V ${computed.draws}E ${computed.losses}D)`,
+            ...top.map((r, i) => `${i + 1}. ${r.player.nickname || r.player.name}: ${r.goals} gols (${r.games}J)`)
+          ].join('\n');
+          navigator.clipboard?.writeText(text);
+          toast('Resumo copiado para o WhatsApp.');
+        } else if (action === 'copy-share-link') {
+          // Link leve sem base64 de fotos
+          const lightState = {
+            team: { name: state.team.name, subtitle: state.team.subtitle },
+            players: state.players.map(({ photo, ...rest }) => rest),
+            events: state.events.map(({ opponentPhoto, ...rest }) => rest),
+            tournaments: state.tournaments.map(({ trophyPhoto, ...rest }) => rest),
+            finance: state.finance
+          };
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(lightState))));
+          const url = `${window.location.origin}${window.location.pathname}#s=${encodeURIComponent(encoded)}`;
+          navigator.clipboard?.writeText(url);
+          toast('Link leve copiado (sem fotos base64).');
+        } else if (action === 'export-json') {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `shakhtar-2027-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(a.href);
+          toast('Backup JSON exportado.');
+        } else if (action === 'trigger-import') {
+          document.getElementById('importFileInput').click();
+        } else if (action === 'reset-data') {
+          if (!window.confirm('Resetar todos os dados locais para o exemplo inicial?')) return;
+          if (!window.confirm('Confirmação final: isso apagará alterações não exportadas.')) return;
+          localStorage.removeItem(STORAGE_KEY);
+          window.location.hash = '';
+          state = createSeedState();
+          renderAll();
+          toast('Dados resetados.');
+        }
+      });
+
+      document.addEventListener('change', async (e) => {
+        if (e.target.matches('[data-photo-slot="main"]')) {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            pendingPhotoDataUrl = await compressImageFile(file);
+            toast('Imagem comprimida.');
+          } catch (_) {
+            toast('Não foi possível processar a imagem.');
+          }
+        } else if (e.target.id === 'importFileInput') {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (!parsed || !Array.isArray(parsed.players)) return toast('JSON inválido.');
+            state = sanitizeState(parsed);
+            saveState();
+            renderAll();
+            toast('Backup importado.');
+          } catch (_) {
+            toast('Falha ao ler o arquivo JSON.');
+          }
+          e.target.value = '';
+        } else if (['playerSearch', 'playerSort', 'eventFilter', 'tournamentSearch', 'financeFilter'].includes(e.target.id)) {
+          renderAll();
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        if (['playerSearch', 'tournamentSearch'].includes(e.target.id)) {
+          renderAll();
+        }
+      });
+
+      // Registro seguro de PWA Service Worker
+      if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, '&#39;');
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
